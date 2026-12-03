@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>99 Restaurant · Profit &amp; Loss</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f1;--card:#fff;--ink:#14201e;--mute:#5b6b68;--line:#dde4df;--jade:#0e7c66;--gold:#e8a317;--chili:#c8372d;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans Myanmar","Bricolage Grotesque",system-ui,sans-serif}
+h1,h2,.big{font-family:"Bricolage Grotesque","Noto Sans Myanmar",sans-serif;letter-spacing:-.01em}
+.hide{display:none!important}
+button,input,select{font:inherit}
+.btn{background:var(--jade);color:#fff;border:0;border-radius:10px;padding:.6rem 1.1rem;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.1)} .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--chili)}
+input,select{width:100%;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--jade);outline-offset:1px}
+label{display:block;font-size:.85rem;color:var(--mute);margin:.7rem 0 .25rem}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:1rem}
+.auth .box{width:min(400px,100%);background:var(--card);border-radius:var(--r);padding:2rem;border:1px solid var(--line)}
+.auth h1{font-size:2.4rem;margin:0 0 .2rem;color:var(--jade)} .auth p{color:var(--mute);margin:0 0 1rem}
+.auth .btn{width:100%;margin-top:1.1rem} .qr{display:block;margin:1rem auto;width:180px;height:180px}
+.secret{font-family:monospace;font-size:.8rem;word-break:break-all;background:var(--bg);padding:.4rem .6rem;border-radius:8px}
+/* app */
+header{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;padding:1rem clamp(1rem,4vw,2.5rem);background:var(--ink);color:#fff}
+header h1{margin:0;font-size:1.4rem} header h1 b{color:var(--gold)}
+header .r{display:flex;gap:.6rem;align-items:center} header input{width:auto;background:#22332f;color:#fff;border-color:#33463f}
+main{padding:1.2rem clamp(1rem,4vw,2.5rem) 3rem;max-width:1200px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.2rem;border-left:6px solid var(--c)}
+.kpi small{color:var(--mute)} .kpi .big{font-size:1.9rem;font-weight:800;display:block}
+.kpi em{font-style:normal;font-size:.8rem;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.2rem}
+.card h2{font-size:1.05rem;margin:0 0 .7rem} .card.wide{grid-column:1/-1}
+.chart{position:relative;height:300px}
+.pipe{display:flex;height:46px;border-radius:23px;overflow:hidden;background:var(--line);box-shadow:inset 0 0 0 3px var(--ink)}
+.pipe div{height:100%;transition:width .5s;min-width:0;cursor:pointer} .pipe div:hover{filter:brightness(1.15)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.7rem;font-size:.82rem;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.35rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.inc{color:var(--jade)} .exp{color:var(--chili)}
+.scroll{overflow-x:auto} .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+.chip{display:inline-block;background:var(--ink);color:#fff;border-radius:20px;padding:.1rem .7rem;font-size:.8rem;margin-left:.5rem;cursor:pointer}
+.x{background:none;border:0;color:var(--chili);cursor:pointer;font-size:1rem}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="vLogin" class="auth hide"><div class="box">
+  <h1>99</h1><p>Restaurant · Profit &amp; Loss</p>
+  <label>Email</label><input id="email" type="email" autocomplete="username">
+  <label>Password</label><input id="pass" type="password" autocomplete="current-password">
+  <button class="btn" id="bLogin">Sign in</button>
+</div></section>
+
+<section id="vEnroll" class="auth hide"><div class="box">
+  <h1>2FA ဖွင့်ပါ</h1><p>Authenticator app (Google Authenticator, Authy…) နဲ့ QR ကို scan ပါ။</p>
+  <img id="qr" class="qr" alt="QR code"><div class="secret" id="secret"></div>
+  <label>App ထဲက ကုဒ် ၆ လုံး</label><input id="enCode" inputmode="numeric" maxlength="6">
+  <button class="btn" id="bEnroll">Confirm</button>
+  <button class="btn ghost" data-out>Sign out</button>
+</div></section>
+
+<section id="vMfa" class="auth hide"><div class="box">
+  <h1>2FA</h1><p>Authenticator app ထဲက ကုဒ် ၆ လုံး ထည့်ပါ။</p>
+  <input id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <button class="btn" id="bMfa">Verify</button>
+  <button class="btn ghost" data-out>Sign out</button>
+</div></section>
+
+<!-- APP -->
+<div id="vApp" class="hide">
+<header>
+  <h1><b>99</b> Restaurant · P&amp;L</h1>
+  <div class="r"><input type="month" id="month"><span id="who"></span><button class="btn ghost" style="color:#fff;border-color:#33463f" data-out>Sign out</button></div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card wide"><h2>Revenue pipe — ဝင်ငွေ ဘယ်ကိုရောက်သလဲ <span id="chip" class="chip hide"></span></h2>
+      <div class="pipe" id="pipe"></div><div class="legend" id="legend"></div></div>
+
+    <div class="card"><h2>နေ့စဉ် ဝင်ငွေ / ထွက်ငွေ</h2><div class="chart"><canvas id="cDaily"></canvas></div></div>
+    <div class="card"><h2>ထွက်ငွေ အမျိုးအစား (နှိပ်ပြီး filter)</h2><div class="chart"><canvas id="cPie"></canvas></div></div>
+
+    <div class="card" id="formCard"><h2>ဒေတာ ထည့်ရန် (Admin)</h2>
+      <div class="row">
+        <div><label>Date</label><input type="date" id="fDate"></div>
+        <div><label>Type</label><select id="fType"><option value="income">ဝင်ငွေ</option><option value="expense">ထွက်ငွေ</option></select></div>
+        <div><label>Category</label><select id="fCat"></select></div>
+        <div><label>Amount (Ks)</label><input type="number" id="fAmt" min="1"></div>
+      </div>
+      <label>Note</label><input id="fNote"><button class="btn" id="bAdd" style="margin-top:1rem">Add entry</button>
+    </div>
+
+    <div class="card"><h2>P&amp;L Statement</h2><div class="scroll"><table id="pl"></table></div></div>
+
+    <div class="card wide"><h2>မှတ်တမ်းများ</h2><div class="scroll"><table id="tbl"></table></div></div>
+  </div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script>
+<script>
+/* ====== CONFIG: Supabase > Project Settings > API ====== */
+const SUPABASE_URL = "https://vyfdfeskyxxpotwpvsxa.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5ZmRmZXNreXh4cG90d3B2c3hhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTE1NDgsImV4cCI6MjExMTg4NzU0OH0.CAC9LiC9Gdqe_7J60p-KwE1Ji2F4F0vAFg2MgYHzLlU";
+/* ======================================================= */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const CATS = {
+  income: ["Dine-in", "Takeaway", "Delivery", "Other income"],
+  expense: ["Ingredients", "Salary", "Rent", "Utilities", "Marketing", "Maintenance", "Other expense"]
+};
+const COLORS = ["#c8372d","#e8a317","#5b6b68","#7a4fa3","#2f6fb3","#d9742b","#8a9a5b"];
+const ks = n => Math.round(n).toLocaleString("en-US") + " Ks";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = (icon, title) => Swal.fire({toast:true, position:"top-end", icon, title, showConfirmButton:false, timer:2200});
+const fail = (e) => Swal.fire({icon:"error", title:"Error", text: e.message || String(e), confirmButtonColor:"#0e7c66"});
+
+let role = null, rows = [], catFilter = null, charts = {};
+
+function show(id){ for (const v of ["vLogin","vEnroll","vMfa","vApp"]) $(v).classList.toggle("hide", v !== id); }
+
+/* ---------- Auth flow ---------- */
+async function route(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return show("vLogin");
+  const { data:a, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) return fail(error);
+  if (a.currentLevel === "aal2") return openApp(session);
+  if (a.nextLevel === "aal2") return show("vMfa");   // factor ရှိပြီး → code တောင်း
+  return startEnroll();                              // factor မရှိသေး → 2FA ဖွင့်
+}
+
+async function startEnroll(){
+  const { data:l } = await sb.auth.mfa.listFactors();
+  for (const f of (l?.all || [])) if (f.status === "unverified") await sb.auth.mfa.unenroll({ factorId: f.id });
+  const { data, error } = await sb.auth.mfa.enroll({ factorType:"totp", friendlyName:"99-pnl-"+Date.now() });
+  if (error) return fail(error);
+  $("qr").src = data.totp.qr_code; $("secret").textContent = data.totp.secret;
+  $("vEnroll").dataset.factor = data.id; show("vEnroll");
+}
+
+$("bLogin").onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("pass").value });
+  if (error) return fail(error);
+  route();
+};
+async function verify(factorId, code){
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
+  if (error) return fail(error);
+  route();
+}
+$("bEnroll").onclick = () => verify($("vEnroll").dataset.factor, $("enCode").value);
+$("bMfa").onclick = async () => {
+  const { data, error } = await sb.auth.mfa.listFactors();
+  if (error) return fail(error);
+  verify(data.totp[0].id, $("mfaCode").value);
+};
+document.querySelectorAll("[data-out]").forEach(b => b.onclick = async () => { await sb.auth.signOut(); route(); });
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") show("vLogin"); });
+
+/* ---------- App ---------- */
+async function openApp(session){
+  const { data, error } = await sb.from("staff").select("role").eq("user_id", session.user.id).maybeSingle();
+  if (error || !data){
+    await Swal.fire({icon:"warning", title:"ခွင့်ပြုချက် မရှိပါ", text:"Admin ကို ဆက်သွယ်ပြီး account ကို ခွင့်ပြုခိုင်းပါ။", confirmButtonColor:"#0e7c66"});
+    await sb.auth.signOut(); return route();
+  }
+  role = data.role;
+  $("who").textContent = session.user.email + " (" + role + ")";
+  $("formCard").classList.toggle("hide", role !== "admin");
+  const now = new Date();
+  $("month").value = now.toISOString().slice(0,7);
+  $("fDate").value = now.toISOString().slice(0,10);
+  fillCats();
+  show("vApp");
+  load();
+}
+function fillCats(){ $("fCat").innerHTML = CATS[$("fType").value].map(c => `<option>${c}</option>`).join(""); }
+$("fType").onchange = fillCats;
+$("month").onchange = () => { catFilter = null; load(); };
+
+async function load(){
+  const [y, m] = $("month").value.split("-").map(Number);
+  const start = `${y}-${String(m).padStart(2,"0")}-01`;
+  const end = new Date(y, m, 0).toISOString().slice(0,10);
+  const { data, error } = await sb.from("entries").select("*").gte("entry_date", start).lte("entry_date", end).order("entry_date", {ascending:false});
+  if (error) return fail(error);
+  rows = data; render(y, m);
+}
+
+const sum = (arr, t) => arr.filter(r => r.type === t).reduce((s, r) => s + Number(r.amount), 0);
+const group = (arr, t) => { const o = {}; arr.filter(r => r.type === t).forEach(r => o[r.category] = (o[r.category]||0) + Number(r.amount)); return o; };
+
+function render(y, m){
+  const inc = sum(rows,"income"), exp = sum(rows,"expense"), net = inc - exp;
+  const margin = inc ? (net/inc*100).toFixed(1) : "0.0";
+  const kpi = (t, v, sub, c) => `<div class="kpi" style="--c:${c}"><small>${t}</small><span class="big">${v}</span><em>${sub}</em></div>`;
+  $("kpis").innerHTML =
+    kpi("Revenue", ks(inc), rows.filter(r=>r.type==="income").length+" entries", "var(--jade)") +
+    kpi("Expenses", ks(exp), rows.filter(r=>r.type==="expense").length+" entries", "var(--chili)") +
+    kpi(net >= 0 ? "Net profit" : "Net loss", ks(net), "Margin "+margin+"%", net >= 0 ? "var(--gold)" : "var(--chili)") +
+    kpi("Food cost", inc ? ((group(rows,"expense").Ingredients||0)/inc*100).toFixed(1)+"%" : "—", "Ingredients ÷ revenue", "var(--ink)");
+
+  // pipe
+  const eg = group(rows,"expense"), names = Object.keys(eg);
+  const base = Math.max(inc, exp) || 1;
+  let html = names.map((n,i) => `<div title="${esc(n)}: ${ks(eg[n])}" data-cat="${esc(n)}" style="width:${eg[n]/base*100}%;background:${COLORS[i%COLORS.length]}"></div>`).join("");
+  if (net > 0) html += `<div title="Profit: ${ks(net)}" style="width:${net/base*100}%;background:var(--jade);cursor:default"></div>`;
+  $("pipe").innerHTML = html;
+  $("pipe").querySelectorAll("[data-cat]").forEach(d => d.onclick = () => setFilter(d.dataset.cat));
+  $("legend").innerHTML = names.map((n,i) => `<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(n)} ${inc ? (eg[n]/inc*100).toFixed(0)+"%" : ""}</span>`).join("") +
+    (net > 0 ? `<span><i style="background:var(--jade)"></i>Profit ${(net/inc*100).toFixed(0)}%</span>` : "");
+
+  // daily
+  const days = new Date(y, m, 0).getDate(), di = Array(days).fill(0), de = Array(days).fill(0);
+  rows.forEach(r => { const d = Number(r.entry_date.slice(8,10)) - 1; (r.type==="income" ? di : de)[d] += Number(r.amount); });
+  const labels = Array.from({length:days}, (_,i) => i+1);
+  draw("cDaily", {type:"bar", data:{labels, datasets:[
+    {label:"Revenue", data:di, backgroundColor:"#0e7c66", borderRadius:4},
+    {label:"Expenses", data:de, backgroundColor:"#c8372d", borderRadius:4},
+    {label:"Net", data:di.map((v,i)=>v-de[i]), type:"line", borderColor:"#e8a317", backgroundColor:"#e8a317", tension:.3, pointRadius:2}
+  ]}, options:{maintainAspectRatio:false, interaction:{mode:"index", intersect:false},
+    scales:{y:{ticks:{callback:v=>v>=1e6?v/1e6+"M":v>=1e3?v/1e3+"k":v}}},
+    plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+": "+ks(c.parsed.y)}}}}});
+
+  // pie
+  draw("cPie", {type:"doughnut", data:{labels:names, datasets:[{data:names.map(n=>eg[n]), backgroundColor:COLORS, borderWidth:2}]},
+    options:{maintainAspectRatio:false, cutout:"55%", plugins:{legend:{position:"bottom"}, tooltip:{callbacks:{label:c=>c.label+": "+ks(c.parsed)}}},
+      onClick:(e, els, ch) => { if (els.length) setFilter(ch.data.labels[els[0].index]); }}});
+
+  // P&L statement
+  const ig = group(rows,"income");
+  const line = (a, cls) => Object.entries(a).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="n ${cls}">${ks(v)}</td></tr>`).join("");
+  $("pl").innerHTML = `<tr><th>Revenue</th><th class="n">${ks(inc)}</th></tr>${line(ig,"inc")}
+    <tr><th>Expenses</th><th class="n">${ks(exp)}</th></tr>${line(eg,"exp")}
+    <tr><th>${net>=0?"Net profit":"Net loss"}</th><th class="n ${net>=0?"inc":"exp"}">${ks(net)}</th></tr>`;
+
+  renderTable();
+}
+
+function renderTable(){
+  const list = catFilter ? rows.filter(r => r.category === catFilter) : rows;
+  $("chip").classList.toggle("hide", !catFilter);
+  $("chip").textContent = catFilter ? catFilter + " ✕" : "";
+  $("chip").onclick = () => setFilter(null);
+  $("tbl").innerHTML = `<tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th class="n">Amount</th>${role==="admin"?"<th></th>":""}</tr>` +
+    (list.length ? list.map(r => `<tr><td>${r.entry_date}</td><td class="${r.type==="income"?"inc":"exp"}">${r.type==="income"?"ဝင်ငွေ":"ထွက်ငွေ"}</td><td>${esc(r.category)}</td><td>${esc(r.note)}</td>
+      <td class="n">${ks(r.amount)}</td>${role==="admin"?`<td><button class="x" aria-label="Delete" onclick="del(${r.id})">🗑</button></td>`:""}</tr>`).join("")
+      : `<tr><td colspan="6">ဒီလအတွက် မှတ်တမ်း မရှိသေးပါ။ အပေါ်က form မှာ ထည့်ပါ။</td></tr>`);
+}
+function setFilter(c){ catFilter = catFilter === c ? null : c; renderTable(); }
+
+function draw(id, cfg){ charts[id]?.destroy(); charts[id] = new Chart($(id), cfg); }
+
+/* ---------- Admin actions ---------- */
+$("bAdd").onclick = async () => {
+  const rec = { entry_date:$("fDate").value, type:$("fType").value, category:$("fCat").value, amount:Number($("fAmt").value), note:$("fNote").value.trim() || null };
+  if (!rec.entry_date || !(rec.amount > 0)) return Swal.fire({icon:"warning", title:"Date နဲ့ Amount ကို စစ်ပါ", confirmButtonColor:"#0e7c66"});
+  const ok = await Swal.fire({icon:"question", title:"သိမ်းမလား?", html:`${esc(rec.category)} · <b>${ks(rec.amount)}</b>`, showCancelButton:true, confirmButtonText:"Save", confirmButtonColor:"#0e7c66"});
+  if (!ok.isConfirmed) return;
+  const { error } = await sb.from("entries").insert(rec);
+  if (error) return fail(error);
+  $("fAmt").value = ""; $("fNote").value = "";
+  toast("success", "သိမ်းပြီးပါပြီ"); load();
+};
+window.del = async id => {
+  const ok = await Swal.fire({icon:"warning", title:"ဖျက်မလား?", text:"ပြန်ယူလို့ မရပါ။", showCancelButton:true, confirmButtonText:"Delete", confirmButtonColor:"#c8372d"});
+  if (!ok.isConfirmed) return;
+  const { error } = await sb.from("entries").delete().eq("id", id);
+  if (error) return fail(error);
+  toast("success", "ဖျက်ပြီးပါပြီ"); load();
+};
+
+route();
+</script>
+</body>
+</html>
